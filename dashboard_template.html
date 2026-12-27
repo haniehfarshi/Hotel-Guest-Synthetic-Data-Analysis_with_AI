@@ -1,0 +1,37 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Guest insights • Hotel analytics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#163a39;font:15px/1.5 system-ui,sans-serif}main,header>div{width:min(1120px,92%);margin:auto}header{background:#103d39;color:#fff;padding:24px 0 62px}header>div,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}small,label{font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:1.45px}header small{color:#bce4d3;display:flex;align-items:center;gap:10px}h1{font:normal clamp(35px,5vw,52px)/1.1 Georgia;margin:18px 0 0;letter-spacing:-1px}select{padding:9px 13px;font:14px system-ui;border:1px solid #ccd8d3;border-radius:8px;color:inherit;background:white}header select{background:#20534d;border-color:#56807a;margin-left:8px}main{margin-top:-35px;padding-bottom:40px}.grid{display:grid;grid-template-columns:1.28fr 1fr;gap:18px;margin-bottom:18px}section{background:white;border:1px solid #dce3db;border-radius:15px;padding:24px;min-width:0}#metrics{grid-template-columns:repeat(4,1fr)}#metrics section{padding:19px 23px}strong{display:block;font:normal 36px Georgia;margin:6px 0}strong span{font:15px system-ui}p{margin:6px 0 0;color:#526967;font-size:14px}h2{font:normal 25px Georgia;margin:0}small{color:#50706b}.plot{height:175px;display:flex;gap:3%;align-items:end;margin:28px 0 12px;border-bottom:1px solid #cbd7d4}.bin{flex:1;text-align:center;font-size:13px;position:relative}.bin div{background:#188276;border-radius:6px 6px 0 0;margin-top:4px}.bin span{position:absolute;top:calc(100% + 5px);left:0;width:100%;white-space:nowrap}.bin:hover div{background:#104f48}.track,.stack{background:#eef1ed;height:12px;display:flex;border-radius:6px;overflow:hidden;margin:6px 0 0}.track i{background:#4864a2;border-radius:6px}.stack{height:22px;margin:20px 0 10px}.line{display:flex;justify-content:space-between;margin-top:10px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px}.note{background:#fff3dd;color:#794910;border-radius:8px;padding:11px 14px;margin-top:16px;font-size:14px}.domains{margin:24px 0}.domains .line{margin-top:17px}.tag{background:#e7f2ec;color:#246451;font-size:12px;padding:5px 10px;border-radius:6px}.account{border-bottom:1px solid #e1e7e3;padding:9px 0;margin:0}.account b{color:#6d6250}footer{color:#526967;font-size:13px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}#metrics{grid-template-columns:repeat(2,1fr)}section,#metrics section{padding:16px}.grid{gap:10px}.bin{font-size:11px}strong{font-size:29px}small{font-size:10px}}
+</style>
+<header><div><div><small><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 25h24M6 25V5h16v20M10 5V2h8v3M11 25v-6h6v6M10 10h3m2 0h3m-8 4h3m2 0h3"/></svg>Hotel analytics &nbsp; / &nbsp; 2020 synthetic sample</small><h1>Guest insights</h1></div>
+<label>Room type <select id=room><option value="">All rooms</option><option value=BASIC>Basic</option><option value=DELUXE>Deluxe</option><option value=SUITE>Suite</option></select></label></div></header>
+<main><div class=grid id=metrics aria-live=polite></div>
+<div class=grid><section><div class=row><h2>Length of stay</h2><span class=tag>Overnight only</span></div><p>Number of stays by nights booked</p><div class=plot id=plot></div><p style="margin-top:39px" id=tail></p></section>
+<section><div class=row><h2>Email domains</h2><select id=scope aria-label="Email sample"><option>All records</option><option>Overnight only</option></select></div><p id=base></p><div class=domains id=domains></div><p>All three domains are placeholders. They reveal neither provider preferences nor employers.</p></section>
+<section><h2>Date quality</h2><div id=quality></div><div class=note id=warning></div></section>
+<section><div class=row><h2>Account types</h2><span class=tag>Full sample</span></div>
+<p style="margin:14px 0">Each of the 100 billing addresses and 100 emails appears once. No repeated key identifies a frequent booker.</p>
+<div class="line account">Regular households <b>Unknown</b></div><div class="line account">High-volume corporate offices <b>Unknown</b></div>
+<p style="margin-top:16px">All 100 records remain unclassified. Counting accounts requires verified IDs, account types and booking thresholds over a defined period.</p></section></div>
+<footer>Source · hotel_guests_data_synthetic.csv &nbsp; / &nbsp; Static sample with interactive filters. Each record counts once.</footer></main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id),count=(a,f)=>a.filter(f).length
+function render(){
+const rows=data.filter(r=>!el('room').value||r.room===el('room').value).flatMap(r=>Array(r.count).fill(r))
+const overnight=rows.filter(r=>r.status==='Overnight'), n=overnight.map(r=>r.nights).sort((a,b)=>a-b), k=n.length,m=Math.floor(k/2)
+const freq=[...new Set(n)].map(x=>[x,count(n,v=>v===x)]).sort((a,b)=>b[1]-a[1]), peak=freq[0]?.[1]||0, modes=freq.filter(x=>x[1]===peak)
+function card(title,val,sub){return '<section><small>'+title+'</small><strong>'+val+'</strong><p>'+sub+'</p></section>'}
+el('metrics').innerHTML=card('Overnight stays',k+' <span>/ '+rows.length+'</span>','Of selected records')+card('Median nights',k?(n[m]+n[k-1-m])/2:'—','Midpoint of stays')+card('Mean nights',k?(n.reduce((a,b)=>a+b,0)/k).toFixed(1):'—','Average per stay')+card('Most common',peak>1?modes.map(x=>x[0]).join(', '):'—',peak>1?'Nights · '+peak+' stays per mode':'No repeated length')
+const cuts=[0,7,14,21,30,60,90,Infinity],bins=cuts.slice(1).map((v,i)=>count(n,x=>x>cuts[i]&&x<=v))
+el('plot').innerHTML=bins.map((v,i)=>'<div class=bin>'+v+'<div style="height:'+140*v/Math.max(1,...bins)+'px"></div><span>'+['1–7','8–14','15–21','22–30','31–60','61–90','91+'][i]+'</span></div>').join('')
+el('tail').textContent=k?'Range: '+n[0]+'–'+n[k-1]+' nights. Stays over 90 nights retained for review: '+count(n,x=>x>90)+'.':'No overnight stays.'
+const emails=el('scope').selectedIndex?overnight:rows
+el('base').textContent='Share of '+emails.length+' records · count and percentage'
+el('domains').innerHTML=['example.org','example.net','example.com'].map(d=>[d,count(emails,r=>r.domain===d)]).sort((a,b)=>b[1]-a[1]).map(([d,v])=>{let pct=100*v/(emails.length||1);return '<div class=line>'+d+'<b>'+v+' · '+(+pct.toFixed(1))+'%</b></div><div class=track><i style="width:'+pct+'%"></i></div>'}).join('')
+let stack='',list=''
+;['Overnight','Reversed','Same day','Missing date'].forEach((s,i)=>{let c=['#188276','#d37854','#eab854','#99a6b1'][i],v=count(rows,r=>r.status===s);stack+='<i style="background:'+c+';width:'+100*v/rows.length+'%"></i>';list+='<div class=line><span><i class=dot style="background:'+c+'"></i>'+['Overnight','Checkout before check-in','Same-day visit','Missing checkout'][i]+'</span><b>'+v+'</b></div>'})
+el('quality').innerHTML='<div class=stack>'+stack+'</div>'+list
+el('warning').textContent=(rows.length-k)+' records excluded from stay lengths. Results may be biased. Missing amenities fees: '+count(rows,r=>r.missingFee)+'.'
+}
+el('room').onchange=el('scope').onchange=render;render()
+</script></html>
