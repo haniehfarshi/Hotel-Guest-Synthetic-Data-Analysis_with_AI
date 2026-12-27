@@ -21,6 +21,18 @@ Room mix was similar, but the date problems were already present in the source. 
 
 The sample also illustrates a limit of customer segmentation. The top email domains differ by just one record (38 versus 37), and both are example domains. To count repeat corporate or household customers, I would need a stable account ID, verified account type and a definition of repeat business.
 
+## Original ChatGPT prompt
+
+I attached [the synthetic CSV](hotel_guests_data_synthetic.csv) and used this prompt to generate the Python analysis and dashboard.
+
+> Create a Jupyter notebook to explore this hotel guest data. Use pandas and Plotly (or any other package or library you prefer).
+>
+> 1. Firstly, I want to know how many nights our guests usually stay at our hotel.
+> 2. Secondly, I'm curious what are the most common email domains of our guests.
+> 3. Identify how many regular individual household customers and how many high-volume corporate office accounts we have in our data.
+>
+> Add code comments to walk the reader through, and mention all the gotchas and data warnings (such as missing values or invalid data). Finally, generate a live dashboard for me to look at the results.
+
 ## Explore the work
 
 1. **[Generate synthetic data](Create_Synthetic_Data_for_AI_Analysis.ipynb)** — I loaded the source with CSVHandler, inspected inferred metadata, corrected billing address from an identifier to an address, validated the schema and fitted a Gaussian copula model.
