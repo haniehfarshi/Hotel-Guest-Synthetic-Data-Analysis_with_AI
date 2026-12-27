@@ -1,0 +1,42 @@
+# Can synthetic hotel bookings tell us how long guests stay?
+
+I wanted to test an AI-assisted analysis workflow without handing the analyst the original guest records. I used Python and Synthetic Data Vault (SDV) to generate 100 bookings from 2,000 fictional hotel records, then checked which questions the sample could answer.
+
+**The synthetic sample put the median stay at 21 nights. The source median was 16 nights.** Both calculations use only records where checkout falls after check-in. The five-night difference shows why I would validate a synthetic estimate before using it for staffing or revenue planning.
+
+## What changed in the sample?
+
+| Measure | [Fictional source](hotel_guests_data.csv) | [Synthetic sample](hotel_guests_data_synthetic.csv) |
+|---|---:|---:|
+| Total records | 2,000 | 100 |
+| Checkout after check-in | 1,013 | 43 |
+| Checkout before check-in | 887 | 52 |
+| Same-day checkout | 31 | 3 |
+| Incomplete date pair | 69 | 2 |
+| Median overnight stay | 16 nights | 21 nights |
+| Most frequent overnight stay | 14 nights | 7 nights |
+| Basic rooms, all records | 87.1% | 85% |
+
+Room mix was similar, but the date problems were already present in the source. I calculated nights as checkout minus check-in and excluded missing, zero and negative durations from stay statistics. Taking the absolute value would turn reversed dates into apparently valid stays.
+
+The sample also illustrates a limit of customer segmentation. The top email domains differ by just one record (38 versus 37), and both are example domains. To count repeat corporate or household customers, I would need a stable account ID, verified account type and a definition of repeat business.
+
+## Explore the work
+
+1. **[Generate synthetic data](Create_Synthetic_Data_for_AI_Analysis.ipynb)** — I loaded the source with CSVHandler, inspected inferred metadata, corrected billing address from an identifier to an address, validated the schema and fitted a Gaussian copula model.
+2. **[Review the analysis and charts](Hotel_Guests.ipynb)** — I checked missing values and duplicates, parsed dates, separated overnight stays and examined email domains. The final cell uses the [HTML template](dashboard_template.html) to create a filterable dashboard from grouped counts.
+
+## Run locally
+
+Download the repository and open a terminal in its folder.
+
+```bash
+python -m pip install jupyterlab pandas==2.3.3 matplotlib==3.11.0 sdv==2.2.1
+jupyter lab
+```
+
+Run **Hotel_Guests.ipynb** with the included sample to reproduce the analysis. Open `dashboard/index.html` locally after running the final cell.
+
+To experiment with a fresh sample, run the generation notebook. It writes `_metadata.json` and `hotel_guests_data_regenerated.csv`. Change the analysis notebook's CSV path to use that file. Sampling can change the results, so review the written conclusions after rerunning. Graphviz is optional for the schema diagram.
+
+Both datasets are fictional, including the contact and payment fields. This project demonstrates synthetic data generation and validation. It does not establish a privacy guarantee for real guest data.
