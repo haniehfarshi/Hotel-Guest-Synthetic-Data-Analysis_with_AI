@@ -4,6 +4,10 @@ I wanted to test an AI-assisted analysis workflow without handing the analyst th
 
 **The synthetic sample put the median stay at 21 nights. The source median was 16 nights.** Both calculations use only records where checkout falls after check-in. The five-night difference shows why I would validate a synthetic estimate before using it for staffing or revenue planning.
 
+**[Download the interactive dashboard](https://github.com/haniehfarshi/Hotel-Guest-Synthetic-Data-Analysis/raw/refs/heads/main/dashboard/index.html)** · [View HTML source](dashboard/index.html)
+
+Open the downloaded file in your browser to filter the 100 synthetic bookings by room type and explore stay lengths and email domains. The data is embedded, so the dashboard works offline without Python.
+
 ## What changed in the sample?
 
 | Measure | [Fictional source](hotel_guests_data.csv) | [Synthetic sample](hotel_guests_data_synthetic.csv) |
